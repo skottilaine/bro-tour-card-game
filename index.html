@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0b3d2e">
+  <title>Bro Tour — Kännikierros</title>
+  <style>
+    :root {
+      --bg: #0b3d2e;
+      --bg2: #072a20;
+      --card: #10493a;
+      --accent: #ffd23f;
+      --accent-dark: #e0a800;
+      --text: #f3f7f4;
+      --muted: #a9c4b8;
+      --buff: #4ade80;
+      --buff-bg: rgba(74, 222, 128, 0.12);
+      --nerf: #f87171;
+      --nerf-bg: rgba(248, 113, 113, 0.12);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(165deg, var(--bg) 0%, var(--bg2) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+      min-height: 100vh;
+    }
+
+    header.app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand h1 {
+      font-size: 22px;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+    .brand .disc { font-size: 22px; }
+    .brand .sub {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: default; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #1a1a1a;
+      font-size: 18px;
+      padding: 16px 20px;
+      width: 100%;
+    }
+    .btn-primary:not(:disabled):hover { filter: brightness(1.05); }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-size: 13px;
+      padding: 9px 14px;
+      font-weight: 600;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.14); }
+
+    /* Setup view */
+    .panel {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stepper button {
+      width: 52px;
+      height: 52px;
+      font-size: 28px;
+      background: rgba(255,255,255,0.1);
+      color: var(--text);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stepper button:hover { background: rgba(255,255,255,0.18); }
+    .stepper .count {
+      font-size: 40px;
+      font-weight: 800;
+      min-width: 60px;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    .pair-inputs { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    .pair-input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pair-input-row .badge {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #1a1a1a;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    input[type="text"] {
+      flex: 1;
+      font-family: inherit;
+      font-size: 16px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.2);
+      color: var(--text);
+      outline: none;
+      min-width: 0;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    /* Game view */
+    .hole-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .hole-header .label { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; }
+    .hole-header .num { font-size: 46px; font-weight: 800; color: var(--accent); line-height: 1; }
+
+    /* Wheel */
+    .wheel-wrap {
+      position: relative;
+      width: 300px;
+      max-width: 84vw;
+      aspect-ratio: 1;
+      margin: 0 auto 8px;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 26px solid var(--accent);
+      z-index: 5;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4));
+    }
+    .wheel {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 8px solid var(--accent);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4), inset 0 0 0 3px rgba(0,0,0,0.2);
+      transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+      overflow: hidden;
+    }
+    .wheel canvas { width: 100%; height: 100%; display: block; }
+    .wheel-hub {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 46px; height: 46px;
+      transform: translate(-50%, -50%);
+      background: var(--accent);
+      border-radius: 50%;
+      z-index: 4;
+      box-shadow: 0 0 0 4px var(--bg2), 0 2px 6px rgba(0,0,0,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+
+    .spin-btn-wrap { margin: 18px 0 8px; }
+
+    /* Global rule reveal */
+    .global-rule {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: #1a1a1a;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 20px 0;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      animation: pop 0.35s ease;
+    }
+    .global-rule .kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      opacity: 0.7;
+    }
+    .global-rule .rule-text { font-size: 20px; font-weight: 800; margin-top: 6px; }
+
+    @keyframes pop {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Pair cards */
+    .pair-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px; }
+    .pair-cards .section-title {
+      font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px;
+      font-weight: 700; margin: 4px 2px;
+    }
+    .pcard {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      border-left: 6px solid var(--muted);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+      animation: pop 0.35s ease backwards;
+    }
+    .pcard.buff { border-left-color: var(--buff); background: linear-gradient(90deg, var(--buff-bg), var(--card) 60%); }
+    .pcard.nerf { border-left-color: var(--nerf); background: linear-gradient(90deg, var(--nerf-bg), var(--card) 60%); }
+    .pcard .pcard-top {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
+    }
+    .pcard .pair-name { font-weight: 800; font-size: 16px; }
+    .pcard .type-tag {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .pcard.buff .type-tag { background: var(--buff); color: #06331b; }
+    .pcard.nerf .type-tag { background: var(--nerf); color: #3d0a0a; }
+    .pcard .card-text { font-size: 15px; color: var(--text); }
+
+    .actions { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+
+    footer.reset-bar { margin-top: 26px; text-align: center; }
+
+    .placeholder-hint {
+      text-align: center; color: var(--muted); font-size: 14px; margin: 18px 0 4px;
+    }
+
+    /* Score stepper inside pair card */
+    .pcard-right { display: flex; align-items: center; gap: 8px; }
+    .total-badge {
+      font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: rgba(0,0,0,0.28); color: var(--text); white-space: nowrap;
+    }
+    .score-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.09);
+    }
+    .score-row .score-label {
+      font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;
+    }
+    .score-stepper { display: flex; align-items: center; gap: 12px; }
+    .score-stepper button {
+      width: 40px; height: 40px; font-size: 24px; line-height: 1;
+      background: rgba(255,255,255,0.12); color: var(--text); border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .score-stepper button:hover { background: rgba(255,255,255,0.2); }
+    .score-stepper .val { min-width: 46px; text-align: center; font-size: 24px; font-weight: 800; }
+    .score-stepper .val.under { color: var(--buff); }
+    .score-stepper .val.over { color: var(--nerf); }
+
+    /* Results view */
+    .results-title { text-align: center; margin: 6px 0 20px; }
+    .results-title .trophy { font-size: 46px; display: block; margin-bottom: 6px; }
+    .results-title .rt-text { font-size: 24px; font-weight: 800; letter-spacing: 0.5px; }
+    .result-row {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--card); border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+      animation: pop 0.35s ease backwards;
+    }
+    .result-row.winner {
+      background: linear-gradient(90deg, rgba(255,210,63,0.2), var(--card) 65%);
+      border-left: 6px solid var(--accent);
+    }
+    .result-row .place { font-size: 22px; font-weight: 800; width: 42px; text-align: center; }
+    .result-row .rname { flex: 1; font-weight: 800; font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .result-row .rtotal { font-size: 24px; font-weight: 800; }
+    .result-row .rtotal.under { color: var(--buff); }
+    .result-row .rtotal.over { color: var(--nerf); }
+
+    .actions .btn-ghost { width: 100%; text-align: center; font-size: 15px; padding: 13px 16px; }
+
+    /* Scorecard (väyläkohtaiset tulokset) */
+    .scorecard-title {
+      font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px;
+      font-weight: 700; margin: 24px 2px 10px;
+    }
+    .scorecard-wrap {
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      background: var(--card); border-radius: 14px; padding: 4px 4px 6px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    }
+    table.scorecard { border-collapse: collapse; font-size: 14px; }
+    table.scorecard th, table.scorecard td { padding: 9px 8px; text-align: center; white-space: nowrap; }
+    table.scorecard thead th {
+      color: var(--muted); font-size: 12px; font-weight: 700;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+    table.scorecard tbody td { border-bottom: 1px solid rgba(255,255,255,0.06); font-weight: 600; }
+    table.scorecard tbody tr:last-child td { border-bottom: none; }
+    table.scorecard .cell-name {
+      text-align: left; font-weight: 800; position: sticky; left: 0;
+      background: var(--card); padding-left: 12px; padding-right: 14px; z-index: 1;
+    }
+    table.scorecard .cell-total { font-weight: 800; border-left: 1px solid rgba(255,255,255,0.14); }
+    table.scorecard td.under { color: var(--buff); }
+    table.scorecard td.over { color: var(--nerf); }
+    table.scorecard tr.winner .cell-name { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <span class="disc">🥏</span>
+        <h1>Bro Tour</h1>
+        <span class="sub">Kännikierros</span>
+      </div>
+      <button id="reset-btn" class="btn-ghost hidden" type="button">Aloita alusta</button>
+    </header>
+
+    <!-- SETUP VIEW -->
+    <section id="setup-view" class="panel">
+      <label class="field-label">Väylien määrä</label>
+      <div class="stepper">
+        <button type="button" id="dec-holes" aria-label="Vähennä">−</button>
+        <span class="count" id="hole-count">18</span>
+        <button type="button" id="inc-holes" aria-label="Lisää">+</button>
+      </div>
+
+      <label class="field-label">Parien määrä</label>
+      <div class="stepper">
+        <button type="button" id="dec-pairs" aria-label="Vähennä">−</button>
+        <span class="count" id="pair-count">2</span>
+        <button type="button" id="inc-pairs" aria-label="Lisää">+</button>
+      </div>
+
+      <label class="field-label">Parien nimet</label>
+      <div class="pair-inputs" id="pair-inputs"></div>
+
+      <button type="button" id="start-btn" class="btn-primary">Aloita peli</button>
+    </section>
+
+    <!-- GAME VIEW -->
+    <section id="game-view" class="hidden">
+      <div class="hole-header">
+        <span class="label">Väylä</span>
+        <span class="num" id="hole-num">1</span>
+        <span class="label">/ <span id="hole-total">18</span></span>
+      </div>
+
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <div class="wheel" id="wheel"><canvas id="wheel-canvas" width="600" height="600"></canvas></div>
+        <div class="wheel-hub">🥏</div>
+      </div>
+
+      <div class="spin-btn-wrap">
+        <button type="button" id="spin-btn" class="btn-primary">Pyöräytä pyörää</button>
+      </div>
+
+      <div id="global-rule" class="global-rule hidden">
+        <div class="kicker">Globaali sääntö · koko porukka</div>
+        <div class="rule-text" id="global-rule-text"></div>
+      </div>
+
+      <p id="cards-hint" class="placeholder-hint">Pyöräytä pyörää nähdäksesi väylän säännöt.</p>
+
+      <div class="pair-cards hidden" id="pair-cards">
+        <div class="section-title">Parikohtaiset kortit</div>
+        <div id="pair-cards-list"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="next-hole-btn" class="btn-primary hidden">Seuraava väylä →</button>
+        <button type="button" id="prev-hole-btn" class="btn-ghost hidden">◀ Edellinen väylä</button>
+      </div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="results-view" class="hidden">
+      <div class="results-title">
+        <span class="trophy">🏆</span>
+        <span class="rt-text">Lopputulokset</span>
+      </div>
+      <div id="results-list"></div>
+      <div id="results-scorecard"></div>
+      <div class="actions">
+        <button type="button" id="edit-holes-btn" class="btn-ghost">◀ Muokkaa väyliä</button>
+        <button type="button" id="new-game-btn" class="btn-primary">Uusi peli</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* ---------------- DATA: säännöt & kortit ---------------- */
+    const GLOBAL_RULES = [
+      "Backhand",
+      "Forehand",
+      "Upsi",
+      "Backhand roller",
+      "Forehand roller",
+      "Grenade",
+      "Roikku"
+    ];
+
+    const PERSONAL_CARDS = [
+      // Buffit
+      { type: "buff", text: "CTP-palkinto −2 heittoa." },
+      { type: "buff", text: "Yli 5 metrin heitoissa yläpantaosumasta -2 heittoa. Väylä päättyy siihen." },
+      { type: "buff", text: "Yksi mulligan väylällä." },
+      { type: "buff", text: "Ryöstä pelaaja tiimiisi." },
+      { type: "buff", text: "Vaihda kahden pelaajan bägit." },
+      { type: "buff", text: "Toimi caddyna johtajalle tai viimeisenä olevalle. Päätät kiekon." },
+      { type: "buff", text: "Keksi uusi sääntö väylälle (esim. mando/ob/hazard)." },
+      { type: "buff", text: "Kiekko päätyy jokaisen heiton jälkeen pari metriä parempaan paikkaan." },
+      { type: "buff", text: "Ota itsellesi toisen parin kortti." },
+      { type: "buff", text: "Putti circle 1:n ulkopuolelta lasketaan birdiena. Herrasmiessäännöt." },
+      // Nerffit
+      { type: "nerf", text: "Väylä pelataan tough shottina." },
+      { type: "nerf", text: "Putkita juomaa heiton aikana." },
+      { type: "nerf", text: "Heitä vasurilla kaikki heitot." },
+      { type: "nerf", text: "Turpa kiinni immediately — sakko: +1 heitto." },
+      { type: "nerf", text: "Avausheitto jalkojen välistä." },
+      { type: "nerf", text: "Kaikki heitot vasemmalla kädellä." },
+      { type: "nerf", text: "Pari pelaa singelinä — tulos suhteessa paariin." },
+      { type: "nerf", text: "Heitä bägisi vakainta kiekkoa koko väylän ajan." },
+      { type: "nerf", text: "Heitä bägisi alivakainta kiekkoa koko väylän ajan." },
+    ];
+
+    const STORAGE_KEY = "broTourState";
+    const WHEEL_COLORS = ["#10493a", "#0b3d2e", "#14614a", "#083024", "#187a5c", "#0d4535"];
+
+    /* ---------------- STATE ---------------- */
+    let state = null;
+
+    // Tietomalli:
+    //   pairs[i].scores[h] = parin tulos (suhteessa paariin) väylällä h (0-indeksoitu)
+    //   holes[h] = { ruleIndex, globalRule, cards: [{text,type}, ...] } jokaiselle pelatulle väylälle
+    // Väylä h on "pelattu/paljastettu" kun h < holes.length. Summat lasketaan lennossa.
+    function defaultState() {
+      return {
+        pairs: [{ name: "Pari 1", scores: [] },
+                { name: "Pari 2", scores: [] }],
+        holes: [],
+        totalHoles: 18,
+        currentHole: 1,
+        phase: "setup" // setup | ready | spinning | revealed | finished
+      };
+    }
+
+    // Tulos suhteessa paariin: 0 = "E", muuten +/- etumerkillä
+    function fmtScore(n) {
+      if (n === 0) return "E";
+      return (n > 0 ? "+" : "") + n;
+    }
+
+    // Parin kokonaistulos = kaikkien väylien tulosten summa
+    function pairTotal(p) {
+      return p.scores.reduce((a, b) => a + (b || 0), 0);
+    }
+
+    // Onko nykyinen väylä jo pelattu (pyöräytetty)?
+    function isRevealed() {
+      return state.currentHole <= state.holes.length;
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const s = JSON.parse(raw);
+        if (!s || !Array.isArray(s.pairs)) return null;
+        return s;
+      } catch (e) { return null; }
+    }
+    function clearState() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
+
+    /* ---------------- SETUP CONFIG (ennen pelin aloitusta) ---------------- */
+    // Väliaikainen setup-tila, ei tallenneta ennen "Aloita peli"
+    let setupNames = ["Pari 1", "Pari 2"];
+    let setupHoleCount = 18;
+
+    const el = (id) => document.getElementById(id);
+
+    function changeHoleCount(delta) {
+      const next = setupHoleCount + delta;
+      if (next < 1 || next > 36) return;
+      setupHoleCount = next;
+      el("hole-count").textContent = setupHoleCount;
+    }
+
+    function renderPairInputs() {
+      const container = el("pair-inputs");
+      container.innerHTML = "";
+      setupNames.forEach((name, i) => {
+        const row = document.createElement("div");
+        row.className = "pair-input-row";
+
+        const badge = document.createElement("div");
+        badge.className = "badge";
+        badge.textContent = i + 1;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = name;
+        input.placeholder = "Pari " + (i + 1);
+        input.maxLength = 30;
+        input.addEventListener("input", (e) => { setupNames[i] = e.target.value; });
+
+        row.appendChild(badge);
+        row.appendChild(input);
+        container.appendChild(row);
+      });
+      el("pair-count").textContent = setupNames.length;
+    }
+
+    function changePairCount(delta) {
+      const next = setupNames.length + delta;
+      if (next < 1 || next > 12) return;
+      if (delta > 0) {
+        setupNames.push("Pari " + next);
+      } else {
+        setupNames.pop();
+      }
+      renderPairInputs();
+    }
+
+    /* ---------------- VIEW SWITCHING ---------------- */
+    function showSetup() {
+      el("setup-view").classList.remove("hidden");
+      el("game-view").classList.add("hidden");
+      el("results-view").classList.add("hidden");
+      el("reset-btn").classList.add("hidden");
+      el("hole-count").textContent = setupHoleCount;
+      renderPairInputs();
+    }
+
+    function showGame() {
+      el("setup-view").classList.add("hidden");
+      el("results-view").classList.add("hidden");
+      el("game-view").classList.remove("hidden");
+      el("reset-btn").classList.remove("hidden");
+      renderGame();
+    }
+
+    function showResults() {
+      el("setup-view").classList.add("hidden");
+      el("game-view").classList.add("hidden");
+      el("results-view").classList.remove("hidden");
+      el("reset-btn").classList.add("hidden");
+      renderResults();
+    }
+
+    /* ---------------- WHEEL ---------------- */
+    const canvas = el("wheel-canvas");
+    const ctx = canvas.getContext("2d");
+    let currentRotation = 0; // asteina, kumulatiivinen
+    let isSpinning = false;
+
+    function drawWheel() {
+      const n = GLOBAL_RULES.length;
+      const size = canvas.width;
+      const cx = size / 2, cy = size / 2, r = size / 2;
+      const seg = (2 * Math.PI) / n;
+      ctx.clearRect(0, 0, size, size);
+
+      for (let i = 0; i < n; i++) {
+        const start = i * seg - Math.PI / 2 - seg / 2; // -90° = ylös; keskitä lohko 0-indeksin osalta
+        const end = start + seg;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+
+        // Teksti
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + seg / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#f3f7f4";
+        ctx.font = "bold 22px -apple-system, Segoe UI, Roboto, sans-serif";
+        const label = shortLabel(GLOBAL_RULES[i]);
+        ctx.fillText(label, r - 22, 8);
+        ctx.restore();
+      }
+
+      // Ulkoreuna
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, 2 * Math.PI);
+      ctx.strokeStyle = "rgba(0,0,0,0.25)";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    function shortLabel(text) {
+      // Lyhennä pyörän lohkoon mahtuvaksi
+      const max = 22;
+      let t = text.split("—")[0].split("(")[0].trim();
+      if (t.length > max) t = t.slice(0, max - 1).trim() + "…";
+      return t;
+    }
+
+    // Aseta pyörä osoittamaan tietty sääntö ilman animaatiota (selattaessa pelattua väylää)
+    function applyRotation(noAnim) {
+      const wheel = el("wheel");
+      if (noAnim) {
+        const prev = wheel.style.transition;
+        wheel.style.transition = "none";
+        wheel.style.transform = "rotate(" + currentRotation + "deg)";
+        void wheel.offsetWidth;
+        wheel.style.transition = prev;
+      } else {
+        wheel.style.transform = "rotate(" + currentRotation + "deg)";
+      }
+    }
+
+    function placeWheel(ruleIndex) {
+      const seg = 360 / GLOBAL_RULES.length;
+      currentRotation = 360 - ruleIndex * seg;
+      applyRotation(true);
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      el("spin-btn").disabled = true;
+      el("next-hole-btn").classList.add("hidden");
+      el("prev-hole-btn").classList.add("hidden");
+
+      const n = GLOBAL_RULES.length;
+      const seg = 360 / n;
+      const winner = Math.floor(Math.random() * n);
+
+      // Lohko 0 keskitetty ylös piirrossa. Pointer on ylhäällä (0°/360°).
+      // Haluamme että winner-lohkon keskikohta osoittaa ylös.
+      const targetAngle = 360 - winner * seg; // asteet joilla winner tulee ylös
+      const extraSpins = 5 + Math.floor(Math.random() * 3); // 5–7 kierrosta
+      // Nykyisestä rotaatiosta seuraavaan, aina eteenpäin
+      const base = currentRotation - (currentRotation % 360);
+      currentRotation = base + extraSpins * 360 + targetAngle;
+
+      const wheel = el("wheel");
+      wheel.style.transform = "rotate(" + currentRotation + "deg)";
+
+      state.phase = "spinning";
+      saveState();
+
+      const onEnd = () => {
+        wheel.removeEventListener("transitionend", onEnd);
+        isSpinning = false;
+        el("spin-btn").disabled = false;
+        revealHole(winner);
+      };
+      wheel.addEventListener("transitionend", onEnd);
+    }
+
+    /* ---------------- REVEAL ---------------- */
+    function revealHole(winnerIdx) {
+      // Tallenna väylän säännöt: globaali sääntö + jokaiselle parille satunnainen kortti
+      const h = state.currentHole - 1;
+      const cards = state.pairs.map(() => {
+        const c = PERSONAL_CARDS[Math.floor(Math.random() * PERSONAL_CARDS.length)];
+        return { text: c.text, type: c.type };
+      });
+      state.holes[h] = { ruleIndex: winnerIdx, globalRule: GLOBAL_RULES[winnerIdx], cards: cards };
+      // Alusta väylän tulos jokaiselle parille (jos ei jo asetettu)
+      state.pairs.forEach((p) => { if (typeof p.scores[h] !== "number") p.scores[h] = 0; });
+      state.phase = "revealed";
+      saveState();
+      renderReveal();
+    }
+
+    function renderReveal() {
+      const h = state.currentHole - 1;
+      const hole = state.holes[h];
+
+      el("global-rule-text").textContent = hole.globalRule;
+      el("global-rule").classList.remove("hidden");
+
+      el("cards-hint").classList.add("hidden");
+      const list = el("pair-cards-list");
+      list.innerHTML = "";
+      state.pairs.forEach((p, i) => {
+        const card = hole.cards[i] || { text: "", type: "" };
+        const div = document.createElement("div");
+        div.className = "pcard " + (card.type || "");
+        div.style.animationDelay = (0.08 * i) + "s";
+        div.innerHTML =
+          '<div class="pcard-top">' +
+            '<span class="pair-name"></span>' +
+            '<div class="pcard-right">' +
+              '<span class="total-badge"></span>' +
+              '<span class="type-tag">' + (card.type === "buff" ? "Buffi" : "Nerffi") + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card-text"></div>' +
+          '<div class="score-row">' +
+            '<span class="score-label">Väylän tulos</span>' +
+            '<div class="score-stepper">' +
+              '<button type="button" class="score-dec" aria-label="Vähennä">−</button>' +
+              '<span class="val"></span>' +
+              '<button type="button" class="score-inc" aria-label="Lisää">+</button>' +
+            '</div>' +
+          '</div>';
+        div.querySelector(".pair-name").textContent = p.name;
+        div.querySelector(".card-text").textContent = card.text;
+
+        const valEl = div.querySelector(".val");
+        const badgeEl = div.querySelector(".total-badge");
+        function refreshScore() {
+          const v = p.scores[h] || 0;
+          valEl.textContent = fmtScore(v);
+          valEl.classList.toggle("under", v < 0);
+          valEl.classList.toggle("over", v > 0);
+          badgeEl.textContent = "Yht " + fmtScore(pairTotal(p));
+        }
+        div.querySelector(".score-dec").addEventListener("click", () => {
+          if ((p.scores[h] || 0) <= -10) return;
+          p.scores[h] = (p.scores[h] || 0) - 1; saveState(); refreshScore();
+        });
+        div.querySelector(".score-inc").addEventListener("click", () => {
+          if ((p.scores[h] || 0) >= 20) return;
+          p.scores[h] = (p.scores[h] || 0) + 1; saveState(); refreshScore();
+        });
+        refreshScore();
+
+        list.appendChild(div);
+      });
+      el("pair-cards").classList.remove("hidden");
+
+      el("spin-btn").classList.add("hidden");
+      updateNavButtons();
+    }
+
+    function renderReadyState() {
+      // Ennen pyöräytystä: pyörä + spin-nappi näkyvät, tulokset piilossa
+      el("global-rule").classList.add("hidden");
+      el("pair-cards").classList.add("hidden");
+      el("cards-hint").classList.remove("hidden");
+      el("spin-btn").classList.remove("hidden");
+      el("spin-btn").disabled = false;
+      el("next-hole-btn").classList.add("hidden");
+      el("prev-hole-btn").classList.toggle("hidden", state.currentHole <= 1);
+    }
+
+    // Selauspainikkeet paljastetulla väylällä
+    function updateNavButtons() {
+      el("prev-hole-btn").classList.toggle("hidden", state.currentHole <= 1);
+      const nb = el("next-hole-btn");
+      nb.textContent = (state.currentHole >= state.totalHoles) ? "Päätä kierros 🏁" : "Seuraava väylä →";
+      nb.classList.remove("hidden");
+    }
+
+    function renderGame() {
+      el("hole-num").textContent = state.currentHole;
+      el("hole-total").textContent = state.totalHoles;
+      drawWheel();
+
+      const h = state.currentHole - 1;
+      if (state.phase === "revealed" && state.holes[h]) {
+        placeWheel(state.holes[h].ruleIndex); // näytä tallennettu sääntö
+        renderReveal();
+      } else {
+        applyRotation(true); // säilytä nykyinen kulma
+        renderReadyState();
+      }
+    }
+
+    function prevHole() {
+      if (state.currentHole <= 1) return;
+      state.currentHole -= 1;
+      state.phase = "revealed"; // edellinen väylä on aina pelattu
+      saveState();
+      renderGame();
+    }
+
+    function nextHole() {
+      // Viimeinen väylä pelattu ja paljastettu → lopputulokset
+      if (state.currentHole >= state.totalHoles) {
+        state.phase = "finished";
+        saveState();
+        showResults();
+        return;
+      }
+
+      state.currentHole += 1;
+      // Uusi väylä vai jo aiemmin pelattu (selattu taaksepäin)?
+      state.phase = (state.currentHole <= state.holes.length) ? "revealed" : "ready";
+      saveState();
+      renderGame();
+    }
+
+    function renderResults() {
+      const sorted = state.pairs.slice().sort((a, b) => pairTotal(a) - pairTotal(b));
+      const medals = ["🥇", "🥈", "🥉"];
+
+      // Sijoituslista
+      const list = el("results-list");
+      list.innerHTML = "";
+      let place = 0, prevTotal = null;
+      sorted.forEach((p, idx) => {
+        const tot = pairTotal(p);
+        if (prevTotal === null || tot !== prevTotal) place = idx + 1; // tasapelissä sama sija
+        prevTotal = tot;
+
+        const row = document.createElement("div");
+        row.className = "result-row" + (place === 1 ? " winner" : "");
+        row.style.animationDelay = (0.06 * idx) + "s";
+        row.innerHTML =
+          '<span class="place"></span>' +
+          '<span class="rname"></span>' +
+          '<span class="rtotal"></span>';
+        row.querySelector(".place").textContent = medals[place - 1] || (place + ".");
+        row.querySelector(".rname").textContent = p.name;
+        const t = row.querySelector(".rtotal");
+        t.textContent = fmtScore(tot);
+        t.classList.toggle("under", tot < 0);
+        t.classList.toggle("over", tot > 0);
+        list.appendChild(row);
+      });
+
+      renderScorecard(sorted);
+    }
+
+    // Väyläkohtainen tuloskortti (rivit = parit sijoitusjärjestyksessä, sarakkeet = väylät)
+    function renderScorecard(sortedPairs) {
+      const nHoles = state.holes.length;
+      const wrap = el("results-scorecard");
+      if (nHoles === 0) { wrap.innerHTML = ""; return; }
+
+      const cellClass = (v) => (v < 0 ? "under" : (v > 0 ? "over" : ""));
+
+      let head = '<tr><th class="cell-name">Pari</th>';
+      for (let h = 1; h <= nHoles; h++) head += '<th>' + h + '</th>';
+      head += '<th class="cell-total">Yht</th></tr>';
+
+      let body = "";
+      sortedPairs.forEach((p, idx) => {
+        const winner = idx === 0 && pairTotal(p) === pairTotal(sortedPairs[0]);
+        body += '<tr' + (winner ? ' class="winner"' : '') + '>';
+        body += '<td class="cell-name">' + escapeHtml(p.name) + '</td>';
+        for (let h = 0; h < nHoles; h++) {
+          const v = p.scores[h] || 0;
+          body += '<td class="' + cellClass(v) + '">' + fmtScore(v) + '</td>';
+        }
+        const tot = pairTotal(p);
+        body += '<td class="cell-total ' + cellClass(tot) + '">' + fmtScore(tot) + '</td>';
+        body += '</tr>';
+      });
+
+      wrap.innerHTML =
+        '<div class="scorecard-title">Väyläkohtaiset tulokset</div>' +
+        '<div class="scorecard-wrap"><table class="scorecard">' +
+        '<thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"]/g, (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    // Palaa lopputuloksista väyliä muokkaamaan (viimeinen pelattu väylä)
+    function editHoles() {
+      state.currentHole = Math.max(1, state.holes.length);
+      state.phase = "revealed";
+      saveState();
+      showGame();
+    }
+
+    /* ---------------- START / RESET ---------------- */
+    function startGame() {
+      const pairs = setupNames.map((name, i) => ({
+        name: (name && name.trim()) ? name.trim() : ("Pari " + (i + 1)),
+        scores: []
+      }));
+      state = {
+        pairs: pairs,
+        holes: [],
+        totalHoles: setupHoleCount,
+        currentHole: 1,
+        phase: "ready"
+      };
+      currentRotation = 0;
+      saveState();
+      showGame();
+    }
+
+    // Palaa setupiin ja tyhjentää pelin (jaettu reset- ja uusi peli -toimintojen kesken)
+    function backToSetup() {
+      clearState();
+      state = defaultState();
+      setupNames = state.pairs.map((p) => p.name);
+      setupHoleCount = state.totalHoles;
+      currentRotation = 0;
+      showSetup();
+    }
+
+    function resetGame() {
+      if (!confirm("Aloitetaanko peli alusta? Nykyinen kierros nollataan.")) return;
+      backToSetup();
+    }
+
+    /* ---------------- INIT ---------------- */
+    function init() {
+      el("inc-holes").addEventListener("click", () => changeHoleCount(1));
+      el("dec-holes").addEventListener("click", () => changeHoleCount(-1));
+      el("inc-pairs").addEventListener("click", () => changePairCount(1));
+      el("dec-pairs").addEventListener("click", () => changePairCount(-1));
+      el("start-btn").addEventListener("click", startGame);
+      el("spin-btn").addEventListener("click", spinWheel);
+      el("next-hole-btn").addEventListener("click", nextHole);
+      el("prev-hole-btn").addEventListener("click", prevHole);
+      el("new-game-btn").addEventListener("click", backToSetup);
+      el("edit-holes-btn").addEventListener("click", editHoles);
+      el("reset-btn").addEventListener("click", resetGame);
+
+      const saved = loadState();
+      // Vaadi uuden mallin kentät (holes-taulukko); vanhat/keskeneräiset tallennukset hylätään
+      const compatible = saved && saved.phase && saved.phase !== "setup" &&
+                         Array.isArray(saved.holes) &&
+                         saved.pairs.every((p) => Array.isArray(p.scores));
+      if (compatible) {
+        state = saved;
+        if (typeof state.totalHoles !== "number") state.totalHoles = 18;
+        // "spinning" oli kesken sivun päivittyessä → palauta valmiiseen tilaan
+        if (state.phase === "spinning") {
+          state.phase = (state.currentHole <= state.holes.length) ? "revealed" : "ready";
+        }
+        setupNames = state.pairs.map((p) => p.name);
+        setupHoleCount = state.totalHoles;
+        if (state.phase === "finished") {
+          showResults();
+        } else {
+          showGame();
+        }
+      } else {
+        state = defaultState();
+        setupNames = state.pairs.map((p) => p.name);
+        setupHoleCount = state.totalHoles;
+        showSetup();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
